@@ -4,7 +4,14 @@ exports.handler = async (event) => {
   try {
     const { type, data } = JSON.parse(event.body);
     const RESEND_KEY = process.env.RESEND_API_KEY;
-    const BAILLEUR_EMAIL = process.env.BAILLEUR_EMAIL || 'contact@bailo.pro';
+    // CORRIGÉ (25/07/2026) — même bug que les autres notifications Bailo :
+    // ce fichier envoyait TOUJOURS à une seule adresse fixe (BAILLEUR_EMAIL),
+    // peu importe le vrai propriétaire du bien/réservation concerné(e).
+    // Seul le type 'nouvelle_reservation' est réellement déclenché
+    // aujourd'hui (par le bailleur lui-même dans sa session), donc le
+    // client peut fournir son propre email (data.ownerEmail) — fallback
+    // conservé si jamais absent.
+    const BAILLEUR_EMAIL = data?.ownerEmail || process.env.BAILLEUR_EMAIL || 'contact@bailo.pro';
 
     let subject, html;
 
