@@ -2142,6 +2142,7 @@ async function saveResa() {
     // Notification nouvelle réservation
     const bien = biens.find(b => b.id === data.bien_id);
     notify('nouvelle_reservation', {
+      ownerEmail: currentUserEmail,
       guest_nom: data.guest_nom,
       guest_email: data.guest_email,
       guest_tel: data.guest_tel,
