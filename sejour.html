@@ -605,6 +605,27 @@ const SUPABASE_URL = 'https://hvkguyddmhqbvarujlyr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_BZHU49hkN70MgEypJZ7K5A_AwlIQF7W';
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+// Les pièces jointes (pièces d'identité, contrats, quittances) sont stockées
+// dans le dossier privé "bnb-docs". Les messages gardent l'ancienne adresse
+// comme référence ; à l'affichage on la remplace par un lien privé de 6 h.
+async function signBnbDocUrls(msgs) {
+  const RE = /https:\/\/[^\s"'<>]+\/storage\/v1\/object\/public\/bnb-docs\/[^\s"'<>?]+/g
+  const found = {}
+  ;(msgs || []).forEach(m => {
+    ;[m.doc_url, m.contenu].forEach(t => { if (typeof t === 'string') (t.match(RE) || []).forEach(u => { found[u] = null }) })
+  })
+  const urls = Object.keys(found)
+  if (!urls.length) return msgs
+  const paths = urls.map(u => { const p = u.split('/object/public/bnb-docs/')[1]; try { return decodeURIComponent(p) } catch (e) { return p } })
+  try {
+    const { data } = await db.storage.from('bnb-docs').createSignedUrls(paths, 6 * 3600)
+    ;(data || []).forEach((it, i) => { if (it && it.signedUrl) found[urls[i]] = it.signedUrl })
+  } catch (e) { console.warn('signBnbDocUrls', e) }
+  const swap = t => typeof t === 'string' ? t.replace(RE, u => found[u] || u) : t
+  msgs.forEach(m => { m.doc_url = swap(m.doc_url); m.contenu = swap(m.contenu) })
+  return msgs
+}
+
 let resa = null, bien = null, params = null, messages = [];
 
 // Récupérer le token depuis l'URL
@@ -1031,6 +1052,7 @@ async function loadMessages() {
   const { data } = await db.from('bnb_messages')
     .select('*').eq('resa_id', resa.id).order('created_at', { ascending: true });
   messages = data || [];
+  await signBnbDocUrls(messages);
   renderMessages();
 }
 
@@ -1042,7 +1064,7 @@ function renderMessages() {
   }
   list.innerHTML = messages.map(m => {
     // Détecter un document PDF — soit via doc_url, soit via lien Storage dans le contenu
-    const storageUrl = m.doc_url || (m.contenu && m.contenu.match(/https:\/\/[^\s]+\.pdf/)?.[0]);
+    const storageUrl = m.doc_url || (m.contenu && m.contenu.match(/https:\/\/[^\s]+\.pdf[^\s]*/)?.[0]);
     const isPiece = m.doc_type === 'piece_identite';
     const isContratSigne = m.doc_type === 'contrat_signe';
     const isImage = m.doc_type === 'image';
@@ -1094,7 +1116,7 @@ function renderMessages() {
       const icons = { quittance: '✅', contrat: '📋', facture: '💳', bon_resa: '📋' };
       const labels = { quittance: 'Quittance de séjour', contrat: 'Contrat de location', facture: 'Facture', bon_resa: 'Bon de réservation' };
       const docType = m.doc_type || (m.contenu?.includes('QUITTANCE') ? 'quittance' : m.contenu?.includes('BON DE') ? 'bon_resa' : 'facture');
-      const docNom = m.doc_nom || storageUrl.split('/').pop();
+      const docNom = m.doc_nom || storageUrl.split('?')[0].split('/').pop();
       return `
         <div style="display:flex;flex-direction:column;align-items:flex-start;margin-bottom:4px">
           <div style="max-width:85%;background:white;border:2px solid #10b981;border-radius:12px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)">

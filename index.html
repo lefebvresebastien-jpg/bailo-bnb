@@ -1762,6 +1762,27 @@
 const SUPABASE_URL = 'https://hvkguyddmhqbvarujlyr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_BZHU49hkN70MgEypJZ7K5A_AwlIQF7W';
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// Les pièces jointes (pièces d'identité, contrats, quittances) sont stockées
+// dans le dossier privé "bnb-docs". Les messages gardent l'ancienne adresse
+// comme référence ; à l'affichage on la remplace par un lien privé de 6 h.
+async function signBnbDocUrls(msgs) {
+  const RE = /https:\/\/[^\s"'<>]+\/storage\/v1\/object\/public\/bnb-docs\/[^\s"'<>?]+/g
+  const found = {}
+  ;(msgs || []).forEach(m => {
+    ;[m.doc_url, m.contenu].forEach(t => { if (typeof t === 'string') (t.match(RE) || []).forEach(u => { found[u] = null }) })
+  })
+  const urls = Object.keys(found)
+  if (!urls.length) return msgs
+  const paths = urls.map(u => { const p = u.split('/object/public/bnb-docs/')[1]; try { return decodeURIComponent(p) } catch (e) { return p } })
+  try {
+    const { data } = await db.storage.from('bnb-docs').createSignedUrls(paths, 6 * 3600)
+    ;(data || []).forEach((it, i) => { if (it && it.signedUrl) found[urls[i]] = it.signedUrl })
+  } catch (e) { console.warn('signBnbDocUrls', e) }
+  const swap = t => typeof t === 'string' ? t.replace(RE, u => found[u] || u) : t
+  msgs.forEach(m => { m.doc_url = swap(m.doc_url); m.contenu = swap(m.contenu) })
+  return msgs
+}
 let USER_ID = null; // défini après connexion réelle, voir doBnbLogin()/init() plus bas
 let currentUserEmail = null;
 // Ajoute ?expect=<email> aux liens vers un autre module Bailo : le module cible
@@ -3350,6 +3371,7 @@ async function openMsgThread(resaId) {
 
   // Charger messages de cette réservation
   const { data: msgs } = await db.from('bnb_messages').select('*').eq('resa_id', resaId).order('created_at', { ascending: true });
+  await signBnbDocUrls(msgs || []);
 
   // Marquer comme lus
   await db.from('bnb_messages').update({ lu: true }).eq('resa_id', resaId).eq('role', 'voyageur');
