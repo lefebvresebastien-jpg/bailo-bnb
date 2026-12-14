@@ -4023,12 +4023,12 @@ function updateDocsPreview() {
   document.getElementById('docs-taxe-montant').textContent = taxe > 0 ? fmt(taxe) : '0,00 EUR';
   document.getElementById('docs-label-acompte').textContent = fmt(acompte);
   document.getElementById('docs-label-solde').textContent = fmt(solde);
-  document.getElementById('docs-label-total').textContent = fmt(totalAvecTaxe) + ' TTC';
+  document.getElementById('docs-label-total').textContent = fmt(totalAvecTaxe);
 
   const recap = document.getElementById('docs-total-recap');
   if (r?.montant) {
     recap.style.display = 'block';
-    recap.innerHTML = `Location : ${fmt(r.montant)} + Taxe séjour : ${fmt(taxe)} (${tauxTaxe}€ × ${nuits} nuits × ${nbVoyageurs} pers.) = <strong>Total TTC : ${fmt(totalAvecTaxe)}</strong>`;
+    recap.innerHTML = `Location : ${fmt(r.montant)} + Taxe séjour : ${fmt(taxe)} (${tauxTaxe}€ × ${nuits} nuits × ${nbVoyageurs} pers.) = <strong>Total : ${fmt(totalAvecTaxe)}</strong> <span style="font-size:11px;opacity:.8">(TVA non applicable)</span>`;
   }
 }
 
@@ -4120,9 +4120,13 @@ function buildDocBody(doc, r, b, y) {
   const totalTTC = Math.round(((r.montant || 0) + taxe) * 100) / 100;
   doc.setFillColor(232,237,255); doc.rect(m, y-2, 170, 10, 'F');
   doc.setFontSize(10).setFont('helvetica','bold').setTextColor(59,91,219);
-  doc.text('TOTAL TTC (location + taxe de sejour)', m+3, y+5);
+  // loueur particulier non assujetti : pas de « TTC », mention légale d'exonération
+  doc.text('TOTAL (location + taxe de sejour)', m+3, y+5);
   doc.text(fmt(totalTTC), 190, y+5, { align:'right' });
   y += 14;
+  doc.setFontSize(8).setFont('helvetica','italic').setTextColor(110,110,130);
+  doc.text('TVA non applicable, article 293 B du CGI', m+3, y-2);
+  y += 4;
 
   gap(4); y = hr();
 
