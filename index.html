@@ -590,7 +590,7 @@
           <div class="card-body">
             <div class="form-group">
               <label class="form-label">Réservation</label>
-              <select class="form-control" id="contrat-resa">
+              <select class="form-control" id="contrat-resa" onchange="prefillContratDepot()">
                 <option value="">Sélectionner une réservation</option>
               </select>
             </div>
@@ -639,11 +639,11 @@
               </div>
               <div class="check-item done">
                 <div class="check-box">✓</div>
-                <div><div class="check-title">Dépôt de garantie</div><div class="check-desc">Max 25% du prix total HT</div></div>
+                <div><div class="check-title">Dépôt de garantie</div><div class="check-desc">Montant libre, à restituer après l'état des lieux de sortie</div></div>
               </div>
               <div class="check-item done">
                 <div class="check-box">✓</div>
-                <div><div class="check-title">Numéro de déclaration mairie</div><div class="check-desc">Obligatoire (Code du tourisme)</div></div>
+                <div><div class="check-title">Numéro de déclaration mairie</div><div class="check-desc" id="contrat-decl-statut">Obligatoire (Code du tourisme)</div></div>
               </div>
               <div class="check-item done">
                 <div class="check-box">✓</div>
@@ -3095,6 +3095,16 @@ function copyAirbnb() {
 }
 
 // CONTRAT PDF
+function prefillContratDepot() {
+  try {
+    const r = resas.find(x => x.id === document.getElementById('contrat-resa').value);
+    const el = document.getElementById('contrat-depot');
+    if (r && el) el.value = r.depot_garantie ? r.depot_garantie : '';
+    const b = r ? biens.find(x => x.id === r.bien_id) : null;
+    const st = document.getElementById('contrat-decl-statut');
+    if (st) st.innerHTML = !r ? 'Obligatoire (Code du tourisme)' : (b && b.num_declaration ? 'N° ' + b.num_declaration : '<span style="color:var(--danger,#dc2626)">⚠️ Manquant pour ce bien : à renseigner dans Mes biens</span>');
+  } catch(e) {}
+}
 async function genererContrat() {
   const resaId = document.getElementById('contrat-resa').value;
   if (!resaId) { alert('Sélectionnez une réservation.'); return; }
@@ -3102,7 +3112,8 @@ async function genererContrat() {
   const resa = resas.find(r => r.id === resaId);
   const bien = resa ? biens.find(b => b.id === resa.bien_id) : null;
   const p = getParams();
-  const depot = document.getElementById('contrat-depot').value || '—';
+  // dépôt : celui saisi, sinon celui de la réservation (évite un contrat à 200 € pour une résa à 1 000 €)
+  const depot = document.getElementById('contrat-depot').value || (resa && resa.depot_garantie ? String(resa.depot_garantie) : '—');
   const annulation = document.getElementById('contrat-annulation').value;
   const reglement = document.getElementById('contrat-reglement').value;
 
