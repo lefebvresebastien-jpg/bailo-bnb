@@ -849,8 +849,8 @@
           <div style="display:flex;align-items:center;gap:12px">
             <div class="check-box" id="dem-box-1"></div>
             <div>
-              <div class="check-title">Déclaration en mairie (Cerfa 14004)</div>
-              <div class="check-desc">Obligatoire pour tout meublé de tourisme — résidence principale ou non.</div>
+              <div class="check-title">Déclaration + numéro d'enregistrement (téléservice national)</div>
+              <div class="check-desc">Obligatoire dans toutes les communes depuis 2026 — résidence principale comprise. Le numéro doit figurer sur l'annonce.</div>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
@@ -862,9 +862,10 @@
           <div class="dem-info-box">
             <div style="font-size:13px;font-weight:600;margin-bottom:8px">📋 Pourquoi cette démarche ?</div>
             <p style="font-size:12.5px;line-height:1.7;color:var(--text-muted)">
-              L'article L324-1-1 du Code du tourisme impose à tout propriétaire de déclarer son meublé de tourisme auprès de la mairie de la commune où est situé le bien.
-              Cette déclaration est <strong>gratuite</strong> et vous permet d'obtenir un <strong>numéro de déclaration</strong> à afficher sur vos annonces Airbnb/Booking.
-              Sans ce numéro, vous risquez une amende de <strong>450 €</strong>.
+              Depuis la loi Le Meur, l'article L324-1-1 du Code du tourisme impose à <strong>tout</strong> loueur de meublé de tourisme (résidence principale incluse) une déclaration soumise à <strong>enregistrement</strong>, via le téléservice national (ouvert fin 2026), même si la commune vous avait déjà donné un numéro.
+              La démarche est <strong>gratuite</strong> et donne un <strong>numéro d'enregistrement</strong> à afficher sur vos annonces Airbnb/Booking et réservations.
+              Amendes : jusqu'à <strong>10 000 €</strong> sans enregistrement, <strong>5 000 €</strong> pour une annonce sans numéro, <strong>20 000 €</strong> pour un faux numéro.
+              Le Cerfa 14004 ci-dessous reste utile comme récapitulatif des informations demandées.
             </p>
           </div>
 
@@ -949,11 +950,11 @@
             <div class="check-box" id="dem-box-2"></div>
             <div>
               <div class="check-title">Numéro d'enregistrement</div>
-              <div class="check-desc">Obligatoire dans certaines communes — vérification automatique ci-dessous.</div>
+              <div class="check-desc">Obligatoire partout depuis 2026 (loi Le Meur) — à reporter dans Mes biens.</div>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-            <span class="badge badge-warning">Selon commune</span>
+            <span class="badge badge-danger">Obligatoire</span>
             <span class="dem-chevron" id="chev-2">▼</span>
           </div>
         </div>
@@ -1101,8 +1102,8 @@
           <div style="display:flex;align-items:center;gap:12px">
             <div class="check-box" id="dem-box-5"></div>
             <div>
-              <div class="check-title">Assurance propriétaire non occupant (PNO)</div>
-              <div class="check-desc">Indispensable — à vérifier avec votre assureur actuel.</div>
+              <div class="check-title">Assurance adaptée à la location courte durée</div>
+              <div class="check-desc">Résidence principale : vérifier que l'assurance habitation couvre la location. Résidence secondaire / copropriété : PNO.</div>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
@@ -1200,7 +1201,7 @@
             <div class="check-box" id="dem-box-7"></div>
             <div>
               <div class="check-title">Classement Atout France (optionnel mais très recommandé)</div>
-              <div class="check-desc">Passez de 30% à 50% d'abattement fiscal — rentable dès 8 000€ de CA.</div>
+              <div class="check-desc">Passez de 30% à 50% d'abattement fiscal — classement valable 5 ans, souvent rentabilisé dès ~1 000 € de CA/an.</div>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
@@ -2484,7 +2485,7 @@ function renderDashAlertes() {
   const rappels = document.getElementById('dash-rappels');
   if (rappels) {
     rappels.innerHTML = alertes.length ? '' : `
-      <div class="check-item" onclick="showPage('demarches')"><div class="check-box">!</div><div><div class="check-title">Déclaration mairie obligatoire</div><div class="check-desc">Tout meublé de tourisme doit être déclaré en mairie (Cerfa 14004).</div></div></div>
+      <div class="check-item" onclick="showPage('demarches')"><div class="check-box">!</div><div><div class="check-title">Déclaration mairie obligatoire</div><div class="check-desc">Tout meublé de tourisme doit être enregistré (téléservice national) et afficher son numéro.</div></div></div>
       <div class="check-item" onclick="showPage('fiscalite')"><div class="check-box">€</div><div><div class="check-title">Vérifier votre régime fiscal 2026</div><div class="check-desc">Loi Le Meur : seuils micro-BIC modifiés. Simulez votre situation.</div></div></div>`;
   }
 
