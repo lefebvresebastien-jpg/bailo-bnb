@@ -2572,11 +2572,12 @@ function calcFiscal() {
 
   const plafond = classe ? 77700 : 15000;
   const abattement = classe ? 0.5 : 0.3;
-  const taux_cs = 0.172;
+  const taux_cs = 0.186;   // prélèvements sociaux LMNP / meublé de tourisme : 18,6 % depuis la LFSS 2026 (17,2 % avant)
 
   // Micro-BIC
   const depassement = ca > plafond;
-  const base_micro = Math.max(0, ca * (1 - abattement));
+  const abatMontant = Math.min(ca, Math.max(ca * abattement, 305));   // abattement minimum 305 €
+  const base_micro = Math.max(0, ca - abatMontant);
   const impot_micro = base_micro * (tmi / 100);
   const cs_micro = base_micro * taux_cs;
   const total_micro = impot_micro + cs_micro;
@@ -2599,10 +2600,10 @@ function calcFiscal() {
       <div class="fiscal-result" style="${meilleur === 'micro-BIC' ? '' : 'border-color:var(--border);background:var(--bg)'}">
         <div style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--primary)">Micro-BIC ${classe ? '50%' : '30%'}</div>
         <div class="fiscal-row"><span class="fiscal-label">CA brut</span><span class="fiscal-val">${ca.toLocaleString('fr-FR')} €</span></div>
-        <div class="fiscal-row"><span class="fiscal-label">Abattement ${classe ? '50' : '30'}%</span><span class="fiscal-val">− ${(ca * abattement).toLocaleString('fr-FR')} €</span></div>
+        <div class="fiscal-row"><span class="fiscal-label">Abattement ${classe ? '50' : '30'}%</span><span class="fiscal-val">− ${Math.round(abatMontant).toLocaleString('fr-FR')} €</span></div>
         <div class="fiscal-row"><span class="fiscal-label">Base imposable</span><span class="fiscal-val">${base_micro.toLocaleString('fr-FR')} €</span></div>
         <div class="fiscal-row"><span class="fiscal-label">IR (TMI ${tmi}%)</span><span class="fiscal-val">${Math.round(impot_micro).toLocaleString('fr-FR')} €</span></div>
-        <div class="fiscal-row"><span class="fiscal-label">Cotisations sociales</span><span class="fiscal-val">${Math.round(cs_micro).toLocaleString('fr-FR')} €</span></div>
+        <div class="fiscal-row"><span class="fiscal-label">Prélèvements sociaux 18,6 %</span><span class="fiscal-val">${Math.round(cs_micro).toLocaleString('fr-FR')} €</span></div>
         <div class="fiscal-row"><span class="fiscal-label">Total à payer</span><span class="fiscal-val" style="font-size:16px">${Math.round(total_micro).toLocaleString('fr-FR')} €</span></div>
       </div>
       <div class="fiscal-result" style="${meilleur === 'réel' ? '' : 'border-color:var(--border);background:var(--bg)'}">
@@ -2611,9 +2612,13 @@ function calcFiscal() {
         <div class="fiscal-row"><span class="fiscal-label">Charges réelles</span><span class="fiscal-val">− ${charges.toLocaleString('fr-FR')} €</span></div>
         <div class="fiscal-row"><span class="fiscal-label">Base imposable</span><span class="fiscal-val">${base_reel.toLocaleString('fr-FR')} €</span></div>
         <div class="fiscal-row"><span class="fiscal-label">IR (TMI ${tmi}%)</span><span class="fiscal-val">${Math.round(impot_reel).toLocaleString('fr-FR')} €</span></div>
-        <div class="fiscal-row"><span class="fiscal-label">Cotisations sociales</span><span class="fiscal-val">${Math.round(cs_reel).toLocaleString('fr-FR')} €</span></div>
+        <div class="fiscal-row"><span class="fiscal-label">Prélèvements sociaux 18,6 %</span><span class="fiscal-val">${Math.round(cs_reel).toLocaleString('fr-FR')} €</span></div>
         <div class="fiscal-row"><span class="fiscal-label">Total à payer</span><span class="fiscal-val" style="font-size:16px">${Math.round(total_reel).toLocaleString('fr-FR')} €</span></div>
       </div>
+    </div>
+    <div style="margin-top:14px;font-size:12px;line-height:1.6;color:var(--text-muted,#64748b);background:var(--bg);border-radius:8px;padding:10px 12px">
+      ${!charges ? '⚠️ Charges réelles à 0 (le « 3000 » grisé n\'est qu\'un exemple) : au réel, compte la part des charges de la maison correspondant aux nuits louées (électricité, eau, assurance, ménage, commissions plateformes) + amortissement — ce n\'est presque jamais intéressant pour quelques nuits par an.<br>' : ''}
+      📝 Déclaration : en micro-BIC, reporte le CA brut (${ca.toLocaleString('fr-FR')} €) sur la 2042-C-PRO, case <strong>${classe ? '5NG (meublé de tourisme classé)' : '5NH (meublé de tourisme non classé)'}</strong>. L'abattement est appliqué automatiquement.
     </div>
   `;
 }
@@ -2758,7 +2763,7 @@ function calcClassement() {
   const tmi = parseInt(document.getElementById('class-tmi').value) || 30;
   const result = document.getElementById('classement-result');
   if (!ca) { result.style.display = 'none'; return; }
-  const taux_cs = 0.172;
+  const taux_cs = 0.186;   // prélèvements sociaux LMNP / meublé de tourisme : 18,6 % depuis la LFSS 2026 (17,2 % avant)
   const base_nc = ca * 0.70; // Non classé : abattement 30%
   const base_cl = ca * 0.50; // Classé : abattement 50%
   const impot_nc = base_nc * (tmi / 100 + taux_cs);
